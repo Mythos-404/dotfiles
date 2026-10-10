@@ -55,6 +55,16 @@
 
     yazi.url = "github:sxyazi/yazi";
 
+    yazi-plugins = {
+      url = "github:yazi-rs/plugins";
+      flake = false;
+    };
+
+    yazi-duckdb = {
+      url = "github:wylie102/duckdb.yazi";
+      flake = false;
+    };
+
     anyrun = {
       url = "github:anyrun-org/anyrun";
       inputs.nixpkgs.follows = "nixpkgs";

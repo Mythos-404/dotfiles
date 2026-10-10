@@ -1,10 +1,9 @@
-{pkgs, ...}: let
-  yaziPlugins = pkgs.fetchFromGitHub {
-    owner = "yazi-rs";
-    repo = "plugins";
-    rev = "1962818";
-    hash = "sha256-pAkBlodci4Yf+CTjhGuNtgLOTMNquty7xP0/HSeoLzE=";
-  };
+{
+  inputs,
+  pkgs,
+  ...
+}: let
+  yaziPlugins = inputs.yazi-plugins;
 in {
   programs.yazi = {
     enable = true;
@@ -61,68 +60,73 @@ in {
         ];
       };
 
-      prepend_previewers = [
-        {
-          url = "*.csv";
-          run = "duckdb";
-        }
-        {
-          url = "*.tsv";
-          run = "duckdb";
-        }
-        {
-          url = "*.json";
-          run = "duckdb";
-        }
-        {
-          url = "*.parquet";
-          run = "duckdb";
-        }
-        {
-          url = "*.xlsx";
-          run = "duckdb";
-        }
-        {
-          url = "*.db";
-          run = "duckdb";
-        }
-        {
-          url = "*.duckdb";
-          run = "duckdb";
-        }
-        {
-          url = "*";
-          run = ''piper -- hexyl --border=none --terminal-width=$w "$1"'';
-        }
-      ];
+      plugin = {
+        prepend_previewers = [
+          {
+            url = "*.csv";
+            run = "duckdb";
+          }
+          {
+            url = "*.tsv";
+            run = "duckdb";
+          }
+          {
+            url = "*.json";
+            run = "duckdb";
+          }
+          {
+            url = "*.parquet";
+            run = "duckdb";
+          }
+          {
+            url = "*.xlsx";
+            run = "duckdb";
+          }
+          {
+            url = "*.db";
+            run = "duckdb";
+          }
+          {
+            url = "*.duckdb";
+            run = "duckdb";
+          }
+        ];
 
-      prepend_preloaders = [
-        {
-          url = "*.csv";
-          run = "duckdb";
-          multi = false;
-        }
-        {
-          url = "*.tsv";
-          run = "duckdb";
-          multi = false;
-        }
-        {
-          url = "*.json";
-          run = "duckdb";
-          multi = false;
-        }
-        {
-          url = "*.parquet";
-          run = "duckdb";
-          multi = false;
-        }
-        {
-          url = "*.xlsx";
-          run = "duckdb";
-          multi = false;
-        }
-      ];
+        append_previewers = [
+          {
+            url = "*";
+            run = ''piper -- hexyl --border=none --terminal-width=$w "$1"'';
+          }
+        ];
+
+        prepend_preloaders = [
+          {
+            url = "*.csv";
+            run = "duckdb";
+            multi = false;
+          }
+          {
+            url = "*.tsv";
+            run = "duckdb";
+            multi = false;
+          }
+          {
+            url = "*.json";
+            run = "duckdb";
+            multi = false;
+          }
+          {
+            url = "*.parquet";
+            run = "duckdb";
+            multi = false;
+          }
+          {
+            url = "*.xlsx";
+            run = "duckdb";
+            multi = false;
+          }
+        ];
+      };
     };
 
     keymap = {
@@ -234,12 +238,7 @@ in {
       toggle-pane = "${yaziPlugins}/toggle-pane.yazi";
       jump-to-char = "${yaziPlugins}/jump-to-char.yazi";
 
-      duckdb = pkgs.fetchFromGitHub {
-        owner = "wylie102";
-        repo = "duckdb.yazi";
-        rev = "3f8c863";
-        hash = "sha256-XQM459V3HbPgXKgd9LnAIKRQOAaJPdZA/Tp91TSGHqY=";
-      };
+      duckdb = inputs.yazi-duckdb;
     };
 
     initLua = ''
