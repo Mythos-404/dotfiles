@@ -89,7 +89,7 @@
         branchLogCmd = "git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium --oneline {{branchName}} --";
         diffRenderers = [
           {
-            command = "delta --dark --pager=never --width=80 --file-style=never";
+            command = "delta --dark --pager=never --width=80";
           }
         ];
         parseEmoji = true;
