@@ -14,5 +14,7 @@
     accent = "pink";
 
     vscode.profiles.default.enable = false;
+    lazygit.enable = false;
+    nvim.enable = false;
   };
 }
