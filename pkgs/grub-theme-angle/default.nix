@@ -1,12 +1,17 @@
 {pkgs, ...}: {
-  package = pkgs.stdenv.mkDerivation {
+  package = pkgs.stdenvNoCC.mkDerivation {
     pname = "grub-theme-angle";
-    version = "1.0.0";
+    version = "2.0.0";
 
-    src = ./theme;
+    src = ./acacia;
+
+    dontBuild = true;
 
     installPhase = ''
-      cp -r $src $out
+      runHook preInstall
+      mkdir -p "$out"
+      cp -r "$src"/. "$out"/
+      runHook postInstall
     '';
   };
 }

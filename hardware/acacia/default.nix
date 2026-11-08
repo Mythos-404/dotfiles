@@ -9,9 +9,10 @@
       enable = true;
       device = "nodev";
       efiSupport = true;
-      theme = pkgs.grub-theme-angle;
+      gfxmodeEfi = "3840x2160";
+      theme = "${pkgs.grub-theme-angle}/4k";
       extraEntries = ''
-        menuentry "Windows" {
+        menuentry "Windows" --class windows {
           search --file --no-floppy --set=root /EFI/Microsoft/Boot/bootmgfw.efi
           chainloader (''${root})/EFI/Microsoft/Boot/bootmgfw.efi
         }

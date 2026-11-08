@@ -1,0 +1,48 @@
+# Acacia — 3840x2160.
+# Static artwork, headings and keyboard hints are baked into one opaque JPEG.
+# Only this menu and countdown are runtime components; no full-screen alpha image.
+title-text: ""
+desktop-image: "background.jpg"
+desktop-image-scale-method: "stretch"
+desktop-color: "#0e141e"
+message-font: "Acacia Console Regular 36"
+message-color: "#d3d8e3"
+message-bg-color: "#0e141e"
+terminal-font: "Acacia Console Regular 36"
+terminal-left: "5%"
+terminal-top: "5%"
+terminal-width: "90%"
+terminal-height: "90%"
+terminal-border: "0"
+
++ boot_menu {
+  left = 50%
+  top = 35%
+  width = 47%
+  height = 656
+  item_font = "Acacia Serif Regular 76"
+  selected_item_font = "Acacia Serif Regular 76"
+  item_color = "#d3d8e3"
+  selected_item_color = "#12202d"
+  icon_width = 96
+  icon_height = 96
+  item_icon_space = 48
+  item_height = 200
+  item_padding = 0
+  item_spacing = 28
+  item_pixmap_style = "idle_*.png"
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
+
++ label {
+  left = 55%
+  top = 74%
+  width = 40%
+  height = 80
+  align = "left"
+  id = "__timeout__"
+  text = "Starting in %d seconds"
+  color = "#9ba5b9"
+  font = "Acacia Caption Regular 48"
+}
