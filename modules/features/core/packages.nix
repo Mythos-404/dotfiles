@@ -97,7 +97,6 @@ _: {
 
         # Misc
         gnupg
-        caddy
         ast-grep
       ];
 
