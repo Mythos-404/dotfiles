@@ -55,7 +55,24 @@ _: {
         };
         Service = {
           Type = "oneshot";
-          ExecStart = "${wallpaper-random}/bin/wallpaper-random";
+          RemainAfterExit = true;
+          ExecStart = "${pkgs.writeShellApplication {
+            name = "wallpaper-init";
+            runtimeInputs = [pkgs.awww pkgs.gnugrep wallpaper-random];
+            text = ''
+              # Wait briefly for awww-daemon, then skip if a wallpaper is already displayed
+              for _ in $(seq 1 75); do
+                if out=$(awww query 2>/dev/null); then
+                  if grep -q 'currently displaying: image:' <<< "$out"; then
+                    exit 0
+                  fi
+                  break
+                fi
+                sleep 0.2
+              done
+              exec wallpaper-random
+            '';
+          }}/bin/wallpaper-init";
         };
         Install.WantedBy = ["graphical-session.target"];
       };
