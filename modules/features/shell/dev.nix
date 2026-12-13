@@ -1,11 +1,21 @@
 _: {
-  flake.modules.homeManager.shell-dev = {pkgs, ...}: {
+  flake.modules.homeManager.shell-dev = {
+    config,
+    pkgs,
+    ...
+  }: {
     home.packages = with pkgs; [
       tokei
-      pgcli
-      mongosh
       sqlite
     ];
+
+    # Keep Go artifacts out of $HOME root (XDG-compliant)
+    home.sessionVariables = {
+      GOPATH = "${config.xdg.dataHome}/go";
+      GOBIN = "${config.xdg.dataHome}/go/bin";
+      GOMODCACHE = "${config.xdg.cacheHome}/go/mod";
+      GOCACHE = "${config.xdg.cacheHome}/go/build";
+    };
 
     programs.direnv = {
       enable = true;

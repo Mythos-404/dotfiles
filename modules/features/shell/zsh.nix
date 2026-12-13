@@ -16,7 +16,7 @@
       ...
     }: let
       home = config.home.homeDirectory;
-      extraPath = "${home}/.local/bin:${home}/.go/bin:${home}/.cargo/bin";
+      extraPath = "${home}/.local/bin:${config.xdg.dataHome}/go/bin:${home}/.cargo/bin";
     in {
       home.shellAliases = {
         cat = "bat -p";

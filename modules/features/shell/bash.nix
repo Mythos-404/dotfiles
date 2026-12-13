@@ -6,7 +6,7 @@ _: {
       enable = true;
       enableCompletion = true;
       bashrcExtra = ''
-        export PATH="$PATH:${home}/.local/bin:${home}/.go/bin:${home}/.cargo/bin"
+        export PATH="$PATH:${home}/.local/bin:${config.xdg.dataHome}/go/bin:${home}/.cargo/bin"
       '';
     };
   };
