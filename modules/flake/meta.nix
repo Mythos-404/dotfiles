@@ -19,6 +19,10 @@
             type = lib.types.str;
             description = "Primary system username.";
           };
+          displayName = lib.mkOption {
+            type = lib.types.str;
+            description = "Display name for Git and user profile.";
+          };
           email = lib.mkOption {
             type = lib.types.str;
             description = "Primary user email address.";
@@ -52,6 +56,7 @@
 
     user = {
       name = "mythos_404";
+      displayName = "Mythos_404";
       email = "mythos_404@outlook.com";
       homeDirectory = "/home/mythos_404";
     };

@@ -30,7 +30,8 @@ in {
 
         settings = {
           user = {
-            inherit (user) name email;
+            inherit (user) email;
+            name = user.displayName;
           };
 
           init.defaultBranch = "main";

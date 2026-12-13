@@ -13,6 +13,7 @@ in {
     nixos.core-user = {pkgs, ...}: {
       users.users.${user.name} = {
         isNormalUser = true;
+        description = user.displayName;
         extraGroups = ["wheel"];
         shell = pkgs.zsh;
       };
