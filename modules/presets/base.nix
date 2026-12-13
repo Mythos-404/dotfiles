@@ -18,6 +18,7 @@ in {
       hm.theme-catppuccin
       hm.core-user
       hm.core-packages
+      hm.shell-ai
       hm.shell-zsh
       hm.shell-bash
       hm.shell-git
