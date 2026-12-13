@@ -55,6 +55,12 @@ _: {
           default-model = "deepseek-flash";
           format = true;
           status-text = "Thinking";
+          max-retries = 5;
+          # Disable client-side sampling overrides (-1) so omitted YAML keys don't
+          # default to Go's zero value (top_p = 0, rejected by DeepSeek)
+          temp = -1.0;
+          topp = -1.0;
+          topk = -1;
 
           apis.deepseek = {
             base-url = "https://api.deepseek.com/v1";
