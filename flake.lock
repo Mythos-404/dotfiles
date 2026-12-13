@@ -343,11 +343,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797164441,
-        "narHash": "sha256-KPS+svruBNTgjjoNidlRp+BuPOkR84gSfOsCaHq1MKs=",
+        "lastModified": 1797166989,
+        "narHash": "sha256-KiB3c/v+kH6v9iSAZn7ZivJHo3HJwBKmfhFbxGONf/8=",
         "owner": "Mythos-404",
         "repo": "nvimdots",
-        "rev": "b3451a8b95b51b81932e9ab30225fa4c56f372ae",
+        "rev": "8c0dd6b6142d14d6d12a61b7a45e4111a262c665",
         "type": "github"
       },
       "original": {
