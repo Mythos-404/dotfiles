@@ -3,9 +3,10 @@ patch:
   __patch:
     schema_list:
       - schema: double_pinyin_flypy
-    switcher/hotkey:
-      - Control+Shift+grave
-    switcher/fold_options: false
+    switcher:
+      fold_options: false
+      hotkey:
+        - Control+Shift+grave
     key_binder:
       select_first_character: "comma"
       select_last_character: "period"

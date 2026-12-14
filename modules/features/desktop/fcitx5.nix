@@ -20,8 +20,12 @@ _: {
     };
 
     homeManager.desktop-fcitx5 = {
-      xdg.dataFile."fcitx5/rime/default.custom.yaml".source =
-        ./_fcitx5/default.custom.yaml;
+      xdg.dataFile = {
+        "fcitx5/rime/default.custom.yaml".source =
+          ./_fcitx5/default.custom.yaml;
+        "fcitx5/rime/double_pinyin_flypy.custom.yaml".source =
+          ./_fcitx5/double_pinyin_flypy.custom.yaml;
+      };
     };
   };
 }

@@ -1,0 +1,10 @@
+patch:
+  speller/algebra:
+    __include: double_pinyin_flypy.custom:/fuzzy_algebra
+    __append:
+      __include: double_pinyin_flypy.schema:/speller/algebra
+
+fuzzy_algebra:
+  # 声母模糊音：l <-> r
+  - derive/^l/r/
+  - derive/^r/l/
