@@ -119,9 +119,10 @@ hl.config({
 
 -- Quickshell surfaces
 local layer_rules = {
-  { namespace = "quickshell:bar", ignore_alpha = 0.6 },
-  { namespace = "quickshell:osd", ignore_alpha = 0.75 },
-  { namespace = "quickshell:notificationPopup", ignore_alpha = 0.6 },
+  { namespace = "quickshell:bar", ignore_alpha = 0.50 },
+  { namespace = "quickshell:popout", ignore_alpha = 0.50 },
+  { namespace = "quickshell:osd", ignore_alpha = 0.55 },
+  { namespace = "quickshell:notificationPopup", ignore_alpha = 0.55 },
 }
 
 for _, r in ipairs(layer_rules) do
@@ -163,8 +164,8 @@ local animations = {
   { leaf = "fadeLayersIn", speed = 0.5, bezier = "menu_decel" },
   { leaf = "fadeLayersOut", speed = 2.7, bezier = "stall" },
   { leaf = "workspaces", speed = 7, bezier = "menu_decel", style = "slide" },
-  { leaf = "specialWorkspaceIn", speed = 2.8, bezier = "emphasizedDecel", style = "slidevert" },
-  { leaf = "specialWorkspaceOut", speed = 1.2, bezier = "emphasizedAccel", style = "slidevert" },
+  { leaf = "specialWorkspaceIn", speed = 2.8, bezier = "emphasizedDecel", style = "slidefadevert -100%" },
+  { leaf = "specialWorkspaceOut", speed = 1.2, bezier = "emphasizedAccel", style = "slidefadevert -100%" },
 }
 
 for _, anim in ipairs(animations) do

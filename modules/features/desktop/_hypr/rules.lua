@@ -1,22 +1,18 @@
--- Scratchpad rules
+-- Scratchpad rules (aligned right below Quickshell bar: barExclusiveZone 46 + 6 = 52)
 local scratchpads = {
-  { class = "^(kitty-dropterm)$", workspace = "special:term silent", animation = "slideIn" },
+  { class = "^(kitty-dropterm)$", workspace = "special:term silent" },
   { class = "^(kitty-yazi)$", workspace = "special:yazi silent" },
   { class = "^(kitty-btop)$", workspace = "special:btop silent" },
 }
 
 for _, sp in ipairs(scratchpads) do
-  local rule = {
+  hl.window_rule({
     match = { class = sp.class },
     float = true,
     workspace = sp.workspace,
     size = { "monitor_w * 0.75", "monitor_h * 0.60" },
-    move = { "monitor_w * 0.125", "monitor_h * 0.05" },
-  }
-  if sp.animation then
-    rule.animation = sp.animation
-  end
-  hl.window_rule(rule)
+    move = { "monitor_w * 0.125", 52 },
+  })
 end
 
 -- Pavucontrol
