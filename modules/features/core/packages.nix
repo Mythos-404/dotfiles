@@ -49,7 +49,6 @@ _: {
         duf
         dust
         gdu
-        ncdu
 
         # Networking
         mtr
@@ -59,8 +58,6 @@ _: {
         doggo
         wget
         curl
-        curlie
-        httpie
         xh
         aria2
         socat
@@ -104,8 +101,8 @@ _: {
         eza = {
           enable = true;
           git = true;
-          icons = "always";
-          colors = "always";
+          icons = "auto";
+          colors = "auto";
           extraOptions = ["--group-directories-first"];
         };
 
@@ -155,7 +152,15 @@ _: {
           enable = true;
           enableBashIntegration = true;
           enableZshIntegration = true;
-          settings.enter_accept = true;
+          flags = ["--disable-up-arrow"];
+          settings = {
+            enter_accept = true;
+            style = "compact";
+            inline_height = 15;
+            invert = true;
+            show_help = false;
+            show_tabs = false;
+          };
         };
       };
     };
