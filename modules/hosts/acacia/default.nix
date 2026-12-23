@@ -18,7 +18,10 @@
   };
 in {
   # Keep upstream nixpkgs pin to hit cache.lantian.pub binary cache
-  flake-file.inputs.nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+  flake-file.inputs.nix-cachyos-kernel = {
+    url = "github:xddxdd/nix-cachyos-kernel/release";
+    inputs.flake-parts.follows = "flake-parts";
+  };
 
   flake = {
     nixosConfigurations.acacia = acacia.nixos;
