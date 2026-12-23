@@ -1,6 +1,7 @@
 {config, ...}: let
   username = config.meta.user.name;
   nvimAiKeysFile = ../../../secrets/nvim-ai-keys.age;
+  weatherLocationFile = ../../../secrets/weather-location.age;
 in {
   flake-file.inputs.agenix = {
     url = "github:ryantm/agenix";
@@ -23,6 +24,13 @@ in {
       // lib.optionalAttrs (builtins.pathExists nvimAiKeysFile) {
         nvim-ai-keys = {
           file = nvimAiKeysFile;
+          owner = username;
+          mode = "0400";
+        };
+      }
+      // lib.optionalAttrs (builtins.pathExists weatherLocationFile) {
+        weather-location = {
+          file = weatherLocationFile;
           owner = username;
           mode = "0400";
         };

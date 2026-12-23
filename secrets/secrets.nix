@@ -4,4 +4,5 @@ let
 in {
   "nix-access-tokens.age".publicKeys = [host user];
   "nvim-ai-keys.age".publicKeys = [host user];
+  "weather-location.age".publicKeys = [host user];
 }
