@@ -16,6 +16,7 @@ Singleton {
     readonly property bool wifiHardwareEnabled: Native.Networking.wifiHardwareEnabled
     readonly property int connectivity: Native.Networking.connectivity
     readonly property var networks: wifiDevices.reduce((result, device) => result.concat(Array.from(device.networks.values)), [])
+    readonly property var activeWifiNetworks: wifiDevices.reduce((result, device) => result.concat(Array.from(device.networks.values)), []).filter(network => network.connected)
     readonly property var activeNetworks: devices.values.reduce((result, device) => result.concat(Array.from(device.networks.values)), []).filter(network => network.connected)
     readonly property bool available: Native.Networking.backend !== Native.NetworkBackendType.None
 
@@ -108,6 +109,20 @@ Singleton {
         deadline.restart();
         network.disconnect();
         return true;
+    }
+
+    function toggleWiredDevice(device: var): bool {
+        if (!available || !device || !wiredDevices.includes(device))
+            return fail("wired", "Wired adapter unavailable");
+        if (device.connected) {
+            device.disconnect();
+            return succeed("wired");
+        }
+        const profile = device.network ?? (device.networks?.values?.length > 0 ? device.networks.values[0] : null);
+        if (!profile)
+            return fail("wired", "No wired connection profile available");
+        profile.connect();
+        return succeed("wired");
     }
 
     function finish(success: bool, message: string): void {

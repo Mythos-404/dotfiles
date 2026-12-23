@@ -6,6 +6,7 @@ import qs.services
 Scope {
     Component.onCompleted: {
         Hypr;
+        Compositor;
         Time;
         Audio;
         Brightness;
@@ -16,11 +17,13 @@ Scope {
         Notifs;
         Tray;
         Apps;
+        Pinyin;
         Calc;
         Cliphist;
         Wallpapers;
         Theme;
         Session;
+        Lock;
         Osd;
         GameMode;
         IdleInhibitor;

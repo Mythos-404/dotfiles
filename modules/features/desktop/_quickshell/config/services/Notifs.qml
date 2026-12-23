@@ -44,7 +44,38 @@ Singleton {
         return Object.keys(grouped).map(key => grouped[key]).sort((a, b) => b.time - a.time);
     }
 
+    function extractSyncTag(hintsObj: var): string {
+        if (!hintsObj)
+            return "";
+        return String(
+            hintsObj["x-canonical-private-synchronous"]
+            ?? hintsObj["x-dunst-stack-tag"]
+            ?? hintsObj["synchronous"]
+            ?? hintsObj["private-synchronous"]
+            ?? ""
+        ).trim();
+    }
+
+    function isEphemeralOsdNotification(summaryText: string, appNameText: string, isTransientFlag: bool, hintsObj: var): bool {
+        const tag = extractSyncTag(hintsObj).toLowerCase();
+        if (["volume", "audio", "mic", "microphone", "brightness", "backlight", "osd"].includes(tag))
+            return true;
+        const sum = (summaryText || "").trim();
+        if (isTransientFlag && /^(volume\s*:|mic\s+(on|off|muted|unmuted)|brightness\s*:)/i.test(sum))
+            return true;
+        if (/^volume\s*:\s*(\d+%|muted)$/i.test(sum) || /^mic\s+(on|off)$/i.test(sum))
+            return true;
+        return false;
+    }
+
     function handleNotification(notification: Notification): void {
+        if (isEphemeralOsdNotification(notification.summary, notification.appName, notification.transient, notification.hints)) {
+            // Native OsdOverlay already handles volume/mic/brightness; silently drop redundant OSD notifications
+            notification.tracked = false;
+            return;
+        }
+
+        const syncTag = extractSyncTag(notification.hints);
         notification.tracked = true;
         const item = notifComponent.createObject(root, {
             notification: notification,
@@ -56,7 +87,20 @@ Singleton {
         if (!item)
             return;
         item.changed.connect(root.requestSave);
-        root.list = [item].concat(root.list.filter(existing => existing.notificationId !== item.notificationId));
+
+        // Replace existing notification with matching synchronous stack tag instead of flooding
+        const filtered = root.list.filter(existing => {
+            if (existing.notificationId === item.notificationId)
+                return false;
+            if (syncTag.length > 0 && extractSyncTag(existing.hints) === syncTag && existing.appName === item.appName) {
+                if (existing.active)
+                    existing.dismiss();
+                return false;
+            }
+            return true;
+        });
+
+        root.list = [item].concat(filtered);
         root.requestSave();
         if (item.popup)
             root.popupRequested(item);
@@ -189,6 +233,8 @@ Singleton {
             const data = JSON.parse(text);
             const restored = [];
             for (const entry of data) {
+                if (isEphemeralOsdNotification(entry.summary ?? "", entry.appName ?? "", entry.transient ?? false, null))
+                    continue;
                 const item = notifComponent.createObject(root, {
                     notificationId: entry.notificationId ?? 0,
                     time: new Date(entry.time ?? Date.now()),

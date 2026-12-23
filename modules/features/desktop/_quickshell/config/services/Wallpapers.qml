@@ -34,16 +34,59 @@ Singleton {
         return true;
     }
 
-    function setWallpaper(path: string): bool {
+    readonly property var availableSchemes: [
+        { id: "scheme-tonal-spot", label: "柔和色调" },
+        { id: "scheme-vibrant", label: "鲜艳活力" },
+        { id: "scheme-expressive", label: "灵动撞色" },
+        { id: "scheme-neutral", label: "极简微彩" },
+        { id: "scheme-fidelity", label: "忠于原画" },
+        { id: "scheme-monochrome", label: "纯粹黑白" }
+    ]
+
+    readonly property var indexedFiles: {
+        const _rev = Pinyin.revision;
+        return files.map(filePath => {
+            const base = filePath.split("/").pop() ?? filePath;
+            return {
+                path: filePath,
+                baseLower: base.toLowerCase(),
+                tokens: Pinyin.ready ? Pinyin.tokenize(base) : []
+            };
+        });
+    }
+
+    function search(query: string): var {
+        const q = (query || "").trim().toLowerCase();
+        if (!q)
+            return files;
+        return indexedFiles.filter(item => {
+            if (item.baseLower.includes(q))
+                return true;
+            return item.tokens.length > 0 && Pinyin.matchTokens(item.tokens, q) > 0;
+        }).map(item => item.path);
+    }
+
+    function setWallpaperWithOptions(path: string, targetMode: string, targetScheme: string): bool {
         if (!path) {
             lastError = "Wallpaper path is empty";
             return false;
         }
         pendingPath = path;
-        pendingMode = "auto";
-        pendingScheme = scheme;
+        pendingMode = ["auto", "dark", "light"].includes(targetMode) ? targetMode : (mode || "auto");
+        pendingScheme = targetScheme || scheme || "scheme-tonal-spot";
         debounce.restart();
         return true;
+    }
+
+    function applyThemeOptions(targetMode: string, targetScheme: string): bool {
+        const activeWall = current || (files.length > 0 ? files[0] : "");
+        if (!activeWall)
+            return false;
+        return setWallpaperWithOptions(activeWall, targetMode, targetScheme);
+    }
+
+    function setWallpaper(path: string): bool {
+        return setWallpaperWithOptions(path, mode || "auto", scheme || "scheme-tonal-spot");
     }
 
     function randomize(): bool {

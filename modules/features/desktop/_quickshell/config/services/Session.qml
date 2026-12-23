@@ -14,9 +14,11 @@ Singleton {
     property string operation: ""
 
     function execute(action: string): bool {
+        if (action === "lock")
+            return Lock.lock();
         if (busy || !["logout", "reboot", "poweroff", "suspend"].includes(action))
             return false;
-        if (action === "logout" && !Hypr.available)
+        if (action === "logout" && !Compositor.canLogout)
             return false;
 
         operation = action;
@@ -24,7 +26,9 @@ Singleton {
         lastError = "";
 
         if (action === "logout") {
-            command.exec([Config.executable("hyprctl"), "dispatch", Hypr.usingLua ? "hl.dsp.exit()" : "exit"]);
+            const ok = Compositor.logout();
+            busy = false;
+            return ok;
         } else {
             command.exec([Config.executable("systemctl"), action]);
         }
@@ -74,6 +78,10 @@ Singleton {
 
         function suspend(): bool {
             return root.execute("suspend");
+        }
+
+        function lock(): bool {
+            return Lock.lock();
         }
     }
 }
