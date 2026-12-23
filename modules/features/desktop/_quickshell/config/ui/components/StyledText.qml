@@ -5,8 +5,8 @@ Text {
     color: Appearance.textPrimary
     font.family: Appearance.fontFamily
     font.pixelSize: Appearance.fontSizeNormal
-    font.hintingPreference: Font.PreferDefaultHinting
-    renderType: Text.NativeRendering
+    font.hintingPreference: Font.PreferNoHinting
+    renderType: Text.QtRendering
     verticalAlignment: Text.AlignVCenter
     elide: Text.ElideRight
     wrapMode: Text.NoWrap

@@ -10,43 +10,69 @@ PanelWindow {
 
     required property var screen
 
-    readonly property var monitor: Hypr.monitorFor(screen)
-    readonly property var activeWorkspace: monitor?.activeWorkspace ?? null
-    readonly property bool fullscreen: activeWorkspace ? activeWorkspace.toplevels.values.some(toplevel => (toplevel.lastIpcObject?.fullscreen ?? 0) > 1) : false
-
     screen: root.screen
-    visible: !fullscreen
+    visible: ShellState.barVisible && !Compositor.isFullscreenOn(root.screen)
     anchors {
         top: true
         left: true
         right: true
     }
-    implicitHeight: Appearance.barHeight
-    exclusiveZone: visible ? Appearance.barHeight : 0
-    color: Appearance.barBackground
+    implicitHeight: Appearance.barExclusiveZone
+    exclusiveZone: visible ? Appearance.barExclusiveZone : 0
+    color: "transparent"
+
     WlrLayershell.namespace: "quickshell:bar"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
     mask: Region {
-        item: background
+        Region {
+            item: barContent.leftIsland
+            radius: Appearance.islandRadius
+        }
+        Region {
+            item: barContent.mediaIsland
+            radius: Appearance.islandRadius
+        }
+        Region {
+            item: barContent.workspacesIsland
+            radius: Appearance.islandRadius
+        }
+        Region {
+            item: barContent.telemetryIsland
+            radius: Appearance.islandRadius
+        }
+        Region {
+            item: barContent.rightIsland
+            radius: Appearance.islandRadius
+        }
     }
 
-    Rectangle {
-        id: background
-
-        anchors.fill: parent
-        color: Appearance.barBackground
-    }
-
-    Rectangle {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: 1
-        color: Appearance.barBorder
+    BackgroundEffect.blurRegion: Region {
+        Region {
+            item: barContent.leftIsland
+            radius: Appearance.islandRadius
+        }
+        Region {
+            item: barContent.mediaIsland
+            radius: Appearance.islandRadius
+        }
+        Region {
+            item: barContent.workspacesIsland
+            radius: Appearance.islandRadius
+        }
+        Region {
+            item: barContent.telemetryIsland
+            radius: Appearance.islandRadius
+        }
+        Region {
+            item: barContent.rightIsland
+            radius: Appearance.islandRadius
+        }
     }
 
     BarContent {
+        id: barContent
         anchors.fill: parent
         screen: root.screen
     }

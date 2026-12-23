@@ -8,9 +8,9 @@ import qs.ui
 Scope {
     id: root
 
-    readonly property var screen: Quickshell.screens.find(s => s.name === Hypr.focusedMonitorName) ?? Quickshell.screens[0] ?? null
-    readonly property var monitor: Hypr.monitorFor(root.screen)
-    readonly property bool fullscreen: monitor?.activeWorkspace?.toplevels.values.some(toplevel => (toplevel.lastIpcObject?.fullscreen ?? 0) > 1) ?? false
+    readonly property var screen: Quickshell.screens.find(s => s.name === Compositor.focusedScreenName) ?? Quickshell.screens[0] ?? null
+    readonly property bool fullscreen: Compositor.isFullscreenOn(root.screen)
+    readonly property bool hasPopups: Notifs.popups.length > 0
 
     Binding {
         target: Notifs
@@ -20,7 +20,7 @@ Scope {
 
     PanelWindow {
         screen: root.screen
-        visible: Notifs.popups.length > 0 && root.screen !== null
+        visible: root.screen !== null
         anchors {
             top: true
             right: true
@@ -29,21 +29,35 @@ Scope {
         implicitWidth: 404
         color: "transparent"
         exclusiveZone: 0
+        exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "quickshell:notificationPopup"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
         mask: Region {
-            item: stack
+            item: root.hasPopups ? stack : emptyMask
+        }
+
+        BackgroundEffect.blurRegion: Region {
+            item: root.hasPopups ? stack : emptyMask
+            radius: Appearance.popupRadius
+        }
+
+        Item {
+            id: emptyMask
+            width: 0
+            height: 0
         }
 
         Column {
             id: stack
 
+            visible: root.hasPopups
             width: 380
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: Appearance.barHeight + 8
-            anchors.rightMargin: 12
+            anchors.topMargin: 8
+            anchors.rightMargin: Appearance.barMarginX
             spacing: 8
 
             Repeater {
@@ -51,7 +65,6 @@ Scope {
 
                 NotificationPopup {
                     required property var modelData
-
                     notification: modelData
                 }
             }

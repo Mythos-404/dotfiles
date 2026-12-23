@@ -9,19 +9,21 @@ Rectangle {
     id: root
 
     required property var notification
+    property bool inCenter: false
 
     readonly property int notificationId: notification ? notification.notificationId : -1
 
-    width: parent.width
-    implicitHeight: content.implicitHeight + 20
-    radius: Appearance.popupRadius
-    color: Appearance.popupBackground
-    border.width: 1
+    implicitWidth: 368
+    width: parent ? parent.width : 368
+    implicitHeight: content.implicitHeight + 22
+    radius: inCenter ? Appearance.cardRadius : Appearance.popupRadius
+    color: inCenter ? Appearance.popupCard : Appearance.popupBackground
+    border.width: inCenter ? 0 : 1
     border.color: Appearance.popupBorder
 
     HoverHandler {
         onHoveredChanged: {
-            if (root.notificationId < 0)
+            if (root.notificationId < 0 || root.inCenter)
                 return;
             if (hovered)
                 Notifs.pauseTimeout(root.notificationId);
@@ -34,25 +36,39 @@ Rectangle {
         id: content
 
         anchors.fill: parent
-        anchors.margins: 10
-        spacing: 7
+        anchors.margins: 11
+        spacing: 6
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: 9
 
-            Item {
+            Rectangle {
                 Layout.alignment: Qt.AlignTop
                 implicitWidth: 30
                 implicitHeight: 30
+                radius: 9
+                color: Appearance.pillBackground
 
                 Image {
                     id: appIcon
-
-                    anchors.fill: parent
-                    source: root.notification.appIcon ? Quickshell.iconPath(root.notification.appIcon) : ""
-                    sourceSize.width: 30
-                    sourceSize.height: 30
+                    anchors.centerIn: parent
+                    width: 20
+                    height: 20
+                    source: {
+                        const raw = root.notification.appIcon || "";
+                        if (!raw)
+                            return "";
+                        if (raw.startsWith("image://icon/")) {
+                            const name = decodeURIComponent(raw.slice("image://icon/".length).split("?")[0]);
+                            return Quickshell.iconPath(name, true) || "";
+                        }
+                        if (raw.startsWith("image://") || raw.startsWith("/") || raw.startsWith("file://"))
+                            return raw;
+                        return Quickshell.iconPath(raw, true) || "";
+                    }
+                    sourceSize.width: 40
+                    sourceSize.height: 40
                     asynchronous: true
                     visible: status === Image.Ready
                 }
@@ -60,8 +76,9 @@ Rectangle {
                 MaterialIcon {
                     anchors.centerIn: parent
                     text: "notifications"
-                    font.pixelSize: 20
-                    color: Appearance.textSecondary
+                    filled: true
+                    font.pixelSize: 16
+                    color: Appearance.primary
                     visible: appIcon.status !== Image.Ready
                 }
             }
@@ -72,9 +89,10 @@ Rectangle {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: root.notification.appName || "通知"
-                    font.pixelSize: Appearance.fontSizeTiny
-                    color: Appearance.textSecondary
+                    text: root.notification.appName || "系统通知"
+                    font.pixelSize: 10
+                    font.weight: Font.DemiBold
+                    color: Appearance.primary
                 }
 
                 StyledText {
@@ -90,16 +108,22 @@ Rectangle {
                 Layout.alignment: Qt.AlignTop
                 text: Qt.formatDateTime(root.notification.time, "HH:mm")
                 font.family: Appearance.numberFontFamily
-                font.pixelSize: Appearance.fontSizeTiny
-                color: Appearance.textSecondary
+                font.pixelSize: 10
+                color: Appearance.textMuted
             }
 
             IconButton {
                 Layout.alignment: Qt.AlignTop
+                size: 22
                 icon: "close"
-                iconSize: Appearance.smallIconSize
+                iconSize: 15
                 color: Appearance.textSecondary
-                onClicked: Notifs.dismiss(root.notificationId)
+                onClicked: {
+                    if (root.inCenter && !root.notification.active)
+                        Notifs.remove(root.notificationId);
+                    else
+                        Notifs.dismiss(root.notificationId);
+                }
             }
         }
 
@@ -110,7 +134,7 @@ Rectangle {
             font.pixelSize: Appearance.fontSizeSmall
             color: Appearance.textSecondary
             wrapMode: Text.Wrap
-            maximumLineCount: 3
+            maximumLineCount: root.inCenter ? 5 : 3
             elide: Text.ElideRight
             textFormat: Text.StyledText
             onLinkActivated: link => Qt.openUrlExternally(link)
@@ -119,14 +143,13 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: 6
-            visible: root.notification.actions.length > 0
+            visible: root.notification.active && root.notification.actions.length > 0
 
             Repeater {
                 model: root.notification.actions
 
                 ActionButton {
                     required property var modelData
-
                     text: modelData.text
                     onClicked: Notifs.invoke(root.notificationId, modelData.identifier)
                 }

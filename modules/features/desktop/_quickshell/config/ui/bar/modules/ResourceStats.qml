@@ -6,36 +6,79 @@ import qs.ui.components
 Row {
     id: root
 
-    spacing: Appearance.smallSpacing
-    opacity: Resources.ready ? 1 : 0.45
+    spacing: 8
+    opacity: Resources.ready ? 1.0 : 0.5
 
-    MaterialIcon {
+    // CPU Ring + Percentage
+    Row {
+        spacing: 4
         anchors.verticalCenter: parent.verticalCenter
-        text: "memory"
-        font.pixelSize: Appearance.smallIconSize
-        color: Resources.memoryUsedRatio > 0.85 ? Appearance.error : Appearance.textSecondary
+
+        CircularMeter {
+            anchors.verticalCenter: parent.verticalCenter
+            size: 20
+            strokeWidth: 2.2
+            value: Resources.cpuUsage
+            icon: "speed"
+            iconSize: 10
+        }
+
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Math.round(Resources.cpuUsage * 100) + "%"
+            font.family: Appearance.numberFontFamily
+            font.pixelSize: Appearance.fontSizeTiny
+            font.weight: Font.Medium
+            color: Resources.cpuUsage > 0.85 ? Appearance.error : Appearance.textPrimary
+        }
     }
 
-    StyledText {
+    // Memory Ring + Percentage
+    Row {
+        spacing: 4
         anchors.verticalCenter: parent.verticalCenter
-        text: Math.round(Resources.memoryUsedRatio * 100) + "%"
-        font.family: Appearance.numberFontFamily
-        font.pixelSize: Appearance.fontSizeTiny
-        color: Resources.memoryUsedRatio > 0.85 ? Appearance.error : Appearance.textSecondary
+
+        CircularMeter {
+            anchors.verticalCenter: parent.verticalCenter
+            size: 20
+            strokeWidth: 2.2
+            value: Resources.memoryUsedRatio
+            icon: "memory"
+            iconSize: 10
+            ringColor: Resources.memoryUsedRatio > 0.88 ? Appearance.error : Appearance.secondary
+        }
+
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Math.round(Resources.memoryUsedRatio * 100) + "%"
+            font.family: Appearance.numberFontFamily
+            font.pixelSize: Appearance.fontSizeTiny
+            font.weight: Font.Medium
+            color: Resources.memoryUsedRatio > 0.88 ? Appearance.error : Appearance.textPrimary
+        }
     }
 
-    MaterialIcon {
+    // Optional Laptop/UPS Battery Indicator
+    Row {
+        visible: Resources.hasBattery
+        spacing: 3
         anchors.verticalCenter: parent.verticalCenter
-        text: "speed"
-        font.pixelSize: Appearance.smallIconSize
-        color: Resources.cpuUsage > 0.85 ? Appearance.error : Appearance.textSecondary
-    }
 
-    StyledText {
-        anchors.verticalCenter: parent.verticalCenter
-        text: Math.round(Resources.cpuUsage * 100) + "%"
-        font.family: Appearance.numberFontFamily
-        font.pixelSize: Appearance.fontSizeTiny
-        color: Resources.cpuUsage > 0.85 ? Appearance.error : Appearance.textSecondary
+        MaterialIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: !Resources.usingBattery ? "battery_charging_full" : (Resources.batteryLevel < 0.2 ? "battery_alert" : "battery_5_bar")
+            filled: true
+            font.pixelSize: 15
+            color: (Resources.usingBattery && Resources.batteryLevel < 0.2) ? Appearance.error : Appearance.primary
+        }
+
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Math.round(Resources.batteryLevel * 100) + "%"
+            font.family: Appearance.numberFontFamily
+            font.pixelSize: Appearance.fontSizeTiny
+            font.weight: Font.Medium
+            color: Appearance.textPrimary
+        }
     }
 }

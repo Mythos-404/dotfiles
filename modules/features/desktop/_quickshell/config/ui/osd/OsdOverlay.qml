@@ -9,13 +9,16 @@ import qs.ui.components
 Scope {
     id: root
 
-    readonly property var screen: Quickshell.screens.find(s => s.name === Hypr.focusedMonitorName) ?? Quickshell.screens[0] ?? null
+    readonly property var screen: Quickshell.screens.find(s => s.name === Compositor.focusedScreenName) ?? Quickshell.screens[0] ?? null
+    readonly property real screenWidth: screen ? screen.width : (window.width > 0 ? window.width : 1920)
+    readonly property bool surfaceActive: Osd.visible || fadeOutTimer.running
+
     readonly property string icon: {
         if (Osd.kind === "brightness")
-            return "brightness_6";
+            return Osd.value < 0.35 ? "brightness_low" : (Osd.value < 0.72 ? "brightness_medium" : "brightness_high");
         if (Osd.kind === "microphone")
             return Osd.muted ? "mic_off" : "mic";
-        return Osd.muted ? "volume_off" : "volume_up";
+        return Osd.muted ? "volume_off" : (Osd.value < 0.5 ? "volume_down" : "volume_up");
     }
     readonly property string label: {
         if (Osd.kind === "brightness")
@@ -25,11 +28,26 @@ Scope {
         return "音量";
     }
 
+    Connections {
+        target: Osd
+        function onVisibleChanged() {
+            if (Osd.visible)
+                fadeOutTimer.stop();
+            else
+                fadeOutTimer.restart();
+        }
+    }
+
+    Timer {
+        id: fadeOutTimer
+        interval: Appearance.animFast + 20
+    }
+
     PanelWindow {
         id: window
 
         screen: root.screen
-        visible: Osd.visible && root.screen !== null
+        visible: root.screen !== null
         anchors {
             top: true
             left: true
@@ -38,41 +56,82 @@ Scope {
         }
         color: "transparent"
         exclusiveZone: 0
+        exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "quickshell:osd"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
         mask: Region {
-            item: osdBox
+            item: emptyMask
+        }
+
+        BackgroundEffect.blurRegion: Region {
+            item: root.surfaceActive ? osdBox : emptyMask
+            radius: 28
+        }
+
+        Item {
+            id: emptyMask
+            width: 0
+            height: 0
         }
 
         Rectangle {
             id: osdBox
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: Appearance.barHeight + 10
-            width: 320
-            height: 68
-            radius: Appearance.popupRadius
+            visible: root.surfaceActive
+            x: Math.round((root.screenWidth - width) / 2)
+            y: Osd.visible ? 10 : 2
+            width: 288
+            height: 54
+            radius: 27
             color: Appearance.popupBackground
             border.width: 1
             border.color: Appearance.popupBorder
+            opacity: Osd.visible ? 1.0 : 0.0
+            scale: Osd.visible ? 1.0 : 0.96
+            transformOrigin: Item.Top
+
+            Behavior on y {
+                NumberAnimation {
+                    duration: Appearance.animNormal
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.expressiveCurve
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Appearance.animFast
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Behavior on scale {
+                NumberAnimation {
+                    duration: Appearance.animNormal
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Appearance.expressiveCurve
+                }
+            }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.margins: 12
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
                 spacing: 12
 
                 MaterialIcon {
                     Layout.alignment: Qt.AlignVCenter
                     text: root.icon
-                    font.pixelSize: 26
-                    color: Osd.muted ? Appearance.error : Appearance.textPrimary
+                    filled: true
+                    font.pixelSize: 22
+                    color: Osd.muted ? Appearance.error : Appearance.primary
                 }
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 3
+                    spacing: 4
 
                     RowLayout {
                         Layout.fillWidth: true
@@ -81,7 +140,8 @@ Scope {
                         StyledText {
                             Layout.fillWidth: true
                             text: root.label
-                            font.pixelSize: Appearance.fontSizeSmall
+                            font.pixelSize: Appearance.fontSizeTiny
+                            font.weight: Font.Medium
                             color: Appearance.textSecondary
                         }
 
@@ -89,6 +149,7 @@ Scope {
                             text: Osd.muted ? "Muted" : Math.round(Osd.value * 100) + "%"
                             font.family: Appearance.numberFontFamily
                             font.pixelSize: Appearance.fontSizeSmall
+                            font.weight: Font.Bold
                             color: Osd.muted ? Appearance.error : Appearance.textPrimary
                         }
                     }

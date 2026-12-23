@@ -11,78 +11,173 @@ Item {
 
     required property var screen
 
-    readonly property var monitor: Hypr.monitorFor(screen)
-    readonly property real centerSideWidth: Math.min(420, Math.max(240, screen.width * 0.13))
+    readonly property alias leftIsland: leftIslandBox
+    readonly property alias mediaIsland: mediaIslandBox
+    readonly property alias workspacesIsland: workspacesIslandBox
+    readonly property alias telemetryIsland: telemetryIslandBox
+    readonly property alias rightIsland: rightIslandBox
 
-    Item {
-        id: leftSection
+    readonly property bool hasMedia: Players.available && Players.title.length > 0
+    readonly property bool isActiveScreen: ShellState.activeScreenName === root.screen.name
+
+    // Left Island: Launcher + Active Window + Scratchpad Badges
+    FloatingIsland {
+        id: leftIslandBox
 
         anchors.left: parent.left
-        anchors.leftMargin: Appearance.pagePadding
-        anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(520, screen.width * 0.22)
-        height: parent.height
+        anchors.leftMargin: Appearance.barMarginX
+        anchors.top: parent.top
+        anchors.topMargin: Appearance.barMarginTop
+        spacing: Appearance.smallSpacing
+
+        IconButton {
+            icon: "apps"
+            size: Appearance.pillHeight
+            iconSize: Appearance.iconSize
+            tonal: true
+            active: ShellState.launcherOpen
+            color: Appearance.primary
+            onClicked: ShellState.toggleLauncher("apps")
+            onRightClicked: ShellState.togglePopout("control", root.screen.name)
+        }
+
+        Scratchpads {
+            screen: root.screen
+        }
 
         ActiveWindow {
-            anchors.fill: parent
             screen: root.screen
-            monitor: root.monitor
+            maxTitleWidth: Math.round(Math.max(150, Math.min(230, root.screen.width * 0.075)))
         }
     }
 
-    RowLayout {
-        id: centerSection
+    // Center-Left Wing Island: MPRIS Media Capsule (smoothly collapses to 0 when idle)
+    FloatingIsland {
+        id: mediaIslandBox
+
+        anchors.right: workspacesIslandBox.left
+        anchors.rightMargin: Appearance.islandSpacing
+        anchors.top: parent.top
+        anchors.topMargin: Appearance.barMarginTop
+        shown: root.hasMedia
+        paddingX: 5
+        contentAlignment: Qt.AlignRight
+
+        onXChanged: {
+            if (shown)
+                ShellState.mediaAnchorX = x + width / 2;
+        }
+        onWidthChanged: {
+            if (shown)
+                ShellState.mediaAnchorX = x + width / 2;
+        }
+
+        Media {
+            screen: root.screen
+            maxTrackWidth: Math.max(100, Math.min(190, root.screen.width * 0.08))
+            onToggleRequested: {
+                ShellState.mediaAnchorX = mediaIslandBox.x + mediaIslandBox.width / 2;
+                ShellState.togglePopout("media", root.screen.name);
+            }
+        }
+    }
+
+    // Center Core Island: Strictly Centered Morphing Workspaces
+    FloatingIsland {
+        id: workspacesIslandBox
 
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Appearance.spacing
+        anchors.top: parent.top
+        anchors.topMargin: Appearance.barMarginTop
+        paddingX: 8
+        contentAlignment: Qt.AlignHCenter
+
+        Workspaces {
+            screen: root.screen
+        }
+    }
+
+    // Center-Right Wing Island: CPU/RAM Circular Gauges + Encrypted Weather Pill
+    FloatingIsland {
+        id: telemetryIslandBox
+
+        anchors.left: workspacesIslandBox.right
+        anchors.leftMargin: Appearance.islandSpacing
+        anchors.top: parent.top
+        anchors.topMargin: Appearance.barMarginTop
+        paddingX: 5
+
+        onXChanged: ShellState.calendarAnchorX = x + width / 2
+        onWidthChanged: ShellState.calendarAnchorX = x + width / 2
 
         BarGroup {
-            Layout.preferredWidth: root.centerSideWidth
-            Layout.alignment: Qt.AlignVCenter
+            padding: 8
+            spacing: Appearance.smallSpacing
+            subtle: true
+            interactive: true
+            active: root.isActiveScreen && ShellState.activePopout === "calendar"
+            onClicked: {
+                ShellState.calendarAnchorX = telemetryIslandBox.x + telemetryIslandBox.width / 2;
+                ShellState.togglePopout("calendar", root.screen.name);
+            }
 
             ResourceStats {}
 
-            Media {
-                Layout.fillWidth: true
+            Rectangle {
+                visible: weatherPill.shown
+                width: 3
+                height: 3
+                radius: 1.5
+                color: Appearance.outlineVariant
+                Layout.alignment: Qt.AlignVCenter
             }
-        }
 
-        BarGroup {
-            Layout.alignment: Qt.AlignVCenter
-
-            Workspaces {
-                screen: root.screen
-                monitor: root.monitor
+            WeatherPill {
+                id: weatherPill
             }
-        }
-
-        BarGroup {
-            Layout.alignment: Qt.AlignVCenter
-
-            Clock {}
         }
     }
 
-    RowLayout {
-        id: rightSection
+    // Right Island: Collapsible Tray + Quick Status + Clock/Notifications + Power
+    FloatingIsland {
+        id: rightIslandBox
 
         anchors.right: parent.right
-        anchors.rightMargin: Appearance.pagePadding
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Appearance.spacing
+        anchors.rightMargin: Appearance.barMarginX
+        anchors.top: parent.top
+        anchors.topMargin: Appearance.barMarginTop
+        spacing: Appearance.tinySpacing
+        contentAlignment: Qt.AlignRight
 
-        BarGroup {
-            visible: Tray.allItems.length > 0
-            Layout.alignment: Qt.AlignVCenter
-
-            TrayItems {}
+        TrayItems {
+            screen: root.screen
         }
 
-        BarGroup {
-            Layout.alignment: Qt.AlignVCenter
+        StatusIcons {
+            screen: root.screen
+        }
 
-            StatusIcons {}
+        Clock {
+            screen: root.screen
+        }
+
+        IconButton {
+            icon: "power_settings_new"
+            size: Appearance.pillHeight
+            iconSize: Appearance.smallIconSize + 1
+            tonal: true
+            color: Appearance.error
+            active: root.isActiveScreen && ShellState.activePopout === "control" && ShellState.controlPowerOpen
+            activeBackground: Appearance.errorContainer
+            activeColor: Appearance.textOnErrorContainer
+            onClicked: {
+                if (root.isActiveScreen && ShellState.activePopout === "control") {
+                    ShellState.controlPowerOpen = !ShellState.controlPowerOpen;
+                } else {
+                    ShellState.controlPowerOpen = true;
+                    ShellState.openPopout("control", root.screen.name);
+                }
+            }
         }
     }
 }
