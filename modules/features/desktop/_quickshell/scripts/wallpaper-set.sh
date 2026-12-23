@@ -42,11 +42,6 @@ generate_theme() {
     '
 }
 
-update_rofi_link() {
-  local image=$1 directory="${XDG_CONFIG_HOME:-$HOME/.config}/rofi"
-  mkdir -p -- "$directory" && ln -sfn -- "$image" "$directory/.current_wallpaper"
-}
-
 main() {
   [[ $# -ge 1 && $# -le 3 ]] || die 'Usage: wallpaper-set IMAGE [auto|dark|light] [SCHEME]'
   local image state_directory theme_file mode scheme
@@ -73,9 +68,6 @@ main() {
   generate_theme "$image" "$mode" "$scheme" > "$temporary_theme"
   timeout 15 awww img "$image" --transition-type grow --transition-duration 1.5 --transition-fps 60
   mv -f -- "$temporary_theme" "$theme_file"
-
-  # Rofi is optional; its compatibility link does not own the theme state.
-  update_rofi_link "$image" || printf 'wallpaper-set: could not update Rofi wallpaper link\n' >&2
 }
 
 trap cleanup EXIT

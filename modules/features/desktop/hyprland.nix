@@ -49,48 +49,20 @@ in {
     }: let
       volume-ctl = pkgs.writeShellApplication {
         name = "volume-ctl";
-        runtimeInputs = with pkgs; [pamixer libnotify];
+        runtimeInputs = with pkgs; [pamixer];
         text = ''
-          notify() {
-            local vol
-            vol=$(pamixer --get-volume)
-            if [[ "$(pamixer --get-mute)" == "true" ]]; then
-              notify-send -e -h string:x-canonical-private-synchronous:volume \
-                -u low "Volume: Muted"
-            else
-              notify-send -e -h "int:value:$vol" \
-                -h string:x-canonical-private-synchronous:volume \
-                -u low "Volume: $vol%"
-            fi
-          }
-
+          # Quickshell Osd.qml natively tracks PipeWire sink/source volume & mute changes
           case "''${1:-}" in
             --inc)
               [[ "$(pamixer --get-mute)" == "true" ]] && pamixer -u
-              pamixer -i "''${2:-5}" && notify ;;
+              pamixer -i "''${2:-5}" ;;
             --dec)
               [[ "$(pamixer --get-mute)" == "true" ]] && pamixer -u
-              pamixer -d "''${2:-5}" && notify ;;
-            --toggle)      pamixer -t && notify ;;
-            --toggle-mic)  pamixer --default-source -t
-              if [[ "$(pamixer --default-source --get-mute)" == "true" ]]; then
-                notify-send -e -u low "Mic OFF"
-              else
-                notify-send -e -u low "Mic ON"
-              fi ;;
+              pamixer -d "''${2:-5}" ;;
+            --toggle)      pamixer -t ;;
+            --toggle-mic)  pamixer --default-source -t ;;
             *) echo "Usage: volume-ctl [--inc|--dec|--toggle|--toggle-mic] [step]" ;;
           esac
-        '';
-      };
-
-      clip-manager = pkgs.writeShellApplication {
-        name = "clip-manager";
-        runtimeInputs = with pkgs; [cliphist rofi wl-clipboard];
-        text = ''
-          result=$(cliphist list | rofi -dmenu -config "$HOME/.config/rofi/config-clipboard.rasi" -p "Clipboard")
-          if [[ -n "$result" ]]; then
-            echo "$result" | cliphist decode | wl-copy
-          fi
         '';
       };
 
@@ -137,7 +109,6 @@ in {
       home.packages =
         [
           volume-ctl
-          clip-manager
           swap-workspace
           scratchpad-toggle
         ]
@@ -154,7 +125,6 @@ in {
           grim
           swappy
           hyprpicker
-          rofi
           jq
           tesseract
         ]);

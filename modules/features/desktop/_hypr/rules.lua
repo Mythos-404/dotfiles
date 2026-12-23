@@ -25,7 +25,6 @@ hl.window_rule({
 
 -- Floating classes
 local float_classes = {
-  "^([Rr]ofi)$",
   "^(xdg-desktop-portal-gtk)$",
   "^(org.gnome.Calculator)$",
   "^(nm-applet|nm-connection-editor|blueman-manager)$",
@@ -81,7 +80,6 @@ local opacities = {
   { "^(code|Code)$", "0.9 0.8" },
   { "^([Tt]hunar)$", "0.9 0.8" },
   { "^(kitty-.*)$", "0.9 0.6" },
-  { "^([Rr]ofi)$", "0.9 0.6" },
   { "^(neovide)$", "0.8 0.8" },
 }
 

@@ -20,7 +20,6 @@ in {
 
       # System UI uses dynamic matugen colors; editors manage their own themes
       hyprland.enable = false;
-      rofi.enable = false;
       nvim.enable = false;
       vscode.profiles.default.enable = false;
     };
