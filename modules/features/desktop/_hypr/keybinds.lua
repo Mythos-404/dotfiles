@@ -15,9 +15,11 @@ local mouse = { mouse = true }
 
 -- Application launchers & tools
 hl.bind(k("Return"), run(terminal))
-hl.bind(k("Space"), run("pkill rofi || rofi -show drun -modi drun,run,filebrowser"))
+hl.bind(k("Space"), run("qs ipc call launcher toggle"))
 hl.bind(k("SHIFT + E"), run("thunar"))
-hl.bind(k("ALT + V"), run("clip-manager"))
+hl.bind(k("ALT + V"), run("qs ipc call launcher clipboard"))
+hl.bind(k("ALT + W"), run("qs ipc call launcher wallpapers"))
+hl.bind(k("ALT + L"), run("qs ipc call lock lock"))
 hl.bind(k("ALT + S"), run("hyprshot -m region"))
 hl.bind(k("SHIFT + S"), run("hyprshot -m region --freeze"))
 hl.bind(k("ALT + P"), run("hyprshot -m output"))

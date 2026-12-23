@@ -121,6 +121,7 @@ hl.config({
 local layer_rules = {
   { namespace = "quickshell:bar", ignore_alpha = 0.50 },
   { namespace = "quickshell:popout", ignore_alpha = 0.50 },
+  { namespace = "quickshell:launcher", ignore_alpha = 0.50 },
   { namespace = "quickshell:osd", ignore_alpha = 0.55 },
   { namespace = "quickshell:notificationPopup", ignore_alpha = 0.55 },
 }
