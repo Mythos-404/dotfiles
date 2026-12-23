@@ -27,11 +27,12 @@ in {
       QS_SYSTEMCTL = "${pkgs.systemd}/bin/systemctl";
       QS_CURL = "${pkgs.curl}/bin/curl";
       QS_BASH = "${pkgs.bash}/bin/bash";
+      QS_PINYIN_DICT = "${pkgs.rime-ice}/share/rime-data/cn_dicts/8105.dict.yaml";
       QS_WALLPAPER_DIR = cfg.wallpaperDirectory;
       QS_NOTIFICATION_HOST = boolFlag cfg.notifications.enable;
       QS_TRAY_HOST = boolFlag cfg.tray.enable;
       QS_WEATHER_ENABLED = boolFlag cfg.weather.enable;
-      QS_WEATHER_LOCATION = cfg.weather.location;
+      QS_WEATHER_LOCATION_FILE = cfg.weather.locationFile;
       QS_UPDATES_ENABLED = boolFlag cfg.updates.enable;
       QS_UPDATE_COMMAND = cfg.updates.command;
     };
@@ -50,11 +51,11 @@ in {
       notifications.enable = lib.mkEnableOption "the notification host" // {default = true;};
       tray.enable = lib.mkEnableOption "the system tray host" // {default = true;};
       weather = {
-        enable = lib.mkEnableOption "the weather service";
-        location = lib.mkOption {
+        enable = lib.mkEnableOption "the weather service" // {default = true;};
+        locationFile = lib.mkOption {
           type = lib.types.str;
-          default = "";
-          description = "Weather location. Empty uses IP-based location.";
+          default = "/run/agenix/weather-location";
+          description = "Runtime secret file containing the weather location (never stored in Nix store).";
         };
       };
       updates = {
